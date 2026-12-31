@@ -1,0 +1,39 @@
+- name: Chapter 4 - Handlers, conditionals, and failure guardrails
+  hosts: db_nodes
+  gather_facts: true
+  vars:
+    reload_on_drift: true
+  tasks:
+    - name: Ensure /etc/sre-lab exists
+      ansible.builtin.file:
+        path: /etc/sre-lab
+        state: directory
+        mode: "0755"
+
+    - name: Render guardrails config and notify reload handler on change
+      ansible.builtin.template:
+        src: ../03-templates-and-facts/templates/node-guardrails.conf.j2
+        dest: /etc/sre-lab/node-guardrails.conf
+        mode: "0644"
+        validate: "grep -q '^inventory_hostname=' %s"
+      notify: Record config reload marker
+
+    - name: Probe optional drift audit script without failing on missing tool
+      ansible.builtin.command:
+        cmd: test -f /etc/sre-lab/node-guardrails.conf
+      register: config_present
+      changed_when: false
+      failed_when: config_present.rc != 0
+
+    - name: Run conditional verification only when enabled
+      ansible.builtin.command:
+        cmd: grep -q '^inventory_hostname=' /etc/sre-lab/node-guardrails.conf
+      when: reload_on_drift | bool
+      changed_when: false
+
+  handlers:
+    - name: Record config reload marker
+      ansible.builtin.copy:
+        dest: /etc/sre-lab/last-reload.marker
+        mode: "0644"
+        content: "reloaded_by_handler=true\n"

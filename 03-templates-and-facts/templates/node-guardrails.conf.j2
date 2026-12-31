@@ -1,0 +1,6 @@
+inventory_hostname={{ inventory_hostname }}
+kernel_release={{ ansible_facts['kernel'] | default('unknown') }}
+architecture={{ ansible_facts['architecture'] | default('unknown') }}
+env_tier={{ env_tier | default('lab') }}
+blast_radius_scope={{ blast_radius_scope | default('group-scoped') }}
+max_retries={{ max_retries | default(3) }}

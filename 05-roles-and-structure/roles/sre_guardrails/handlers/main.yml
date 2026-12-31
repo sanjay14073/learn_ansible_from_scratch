@@ -1,0 +1,6 @@
+---
+- name: Record config reload marker
+  ansible.builtin.copy:
+    dest: "{{ sre_guardrails_dir }}/last-reload.marker"
+    mode: "0644"
+    content: "reloaded_by_role_handler=true\n"

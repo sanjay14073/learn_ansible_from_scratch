@@ -1,0 +1,20 @@
+---
+- name: Chapter 8 - Multi-host orchestration and collection usage
+  hosts: db_nodes
+  gather_facts: true
+  tasks:
+    - name: Verify Ansible collection config and host identity
+      ansible.builtin.debug:
+        msg:
+          - "host={{ inventory_hostname }}"
+          - "groups={{ group_names }}"
+          - "python={{ ansible_facts['python_version'] | default('unknown') }}"
+
+    - name: Ensure multi-host marker exists
+      ansible.builtin.copy:
+        dest: /etc/sre-lab/multihost-ready.txt
+        mode: "0644"
+        content: |
+          host={{ inventory_hostname }}
+          groups={{ group_names | join(',') }}
+          chapter=08-collections-and-multihost

@@ -1,0 +1,27 @@
+---
+- name: Ensure guardrails directory exists
+  ansible.builtin.file:
+    path: "{{ sre_guardrails_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Render guardrails config from role template
+  ansible.builtin.template:
+    src: node-guardrails.conf.j2
+    dest: "{{ sre_guardrails_dir }}/node-guardrails.conf"
+    mode: "0644"
+    validate: "grep -q '^inventory_hostname=' %s"
+  notify: Record config reload marker
+
+- name: Verify config file exists with explicit failure contract
+  ansible.builtin.command:
+    cmd: "test -f {{ sre_guardrails_dir }}/node-guardrails.conf"
+  register: config_present
+  changed_when: false
+  failed_when: config_present.rc != 0
+
+- name: Run conditional guardrails check
+  ansible.builtin.command:
+    cmd: "grep -q '^inventory_hostname=' {{ sre_guardrails_dir }}/node-guardrails.conf"
+  when: sre_guardrails_reload_on_drift | bool
+  changed_when: false

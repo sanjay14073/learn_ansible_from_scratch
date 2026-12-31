@@ -1,0 +1,7 @@
+# Managed by Ansible role sre_guardrails - do not hand-edit
+inventory_hostname={{ inventory_hostname }}
+kernel_release={{ ansible_facts['kernel'] | default('unknown') }}
+architecture={{ ansible_facts['architecture'] | default('unknown') }}
+env_tier={{ sre_guardrails_env_tier }}
+blast_radius_scope={{ sre_guardrails_blast_radius }}
+max_retries={{ sre_guardrails_max_retries }}

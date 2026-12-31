@@ -1,0 +1,31 @@
+---
+- name: Chapter 6 - Manage secrets safely with Ansible Vault and no_log
+  hosts: db_nodes
+  gather_facts: false
+  vars_files:
+    - "{{ secrets_file | default('vars/secrets.example.yml') }}"
+  tasks:
+    - name: Ensure /etc/sre-lab exists
+      ansible.builtin.file:
+        path: /etc/sre-lab
+        state: directory
+        mode: "0755"
+
+    - name: Write secret file with strict permissions and no_log
+      ansible.builtin.copy:
+        dest: /etc/sre-lab/app.secret
+        mode: "0600"
+        content: "token={{ db_app_token }}\n"
+      no_log: true
+
+    - name: Confirm secret file permissions without leaking contents
+      ansible.builtin.stat:
+        path: /etc/sre-lab/app.secret
+      register: secret_stat
+
+    - name: Assert mode is 0600
+      ansible.builtin.assert:
+        that:
+          - secret_stat.stat.exists
+          - secret_stat.stat.mode == '0600'
+        fail_msg: "Secret file missing or permissions are too permissive"

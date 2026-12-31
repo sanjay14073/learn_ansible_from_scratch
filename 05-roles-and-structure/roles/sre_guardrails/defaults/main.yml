@@ -1,0 +1,6 @@
+---
+sre_guardrails_dir: /etc/sre-lab
+sre_guardrails_env_tier: lab
+sre_guardrails_blast_radius: group-scoped
+sre_guardrails_max_retries: 3
+sre_guardrails_reload_on_drift: true

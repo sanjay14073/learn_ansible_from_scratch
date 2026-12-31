@@ -1,0 +1,26 @@
+- name: Chapter 3 - Facts, variables, and Jinja2 template drift control
+  hosts: db_nodes
+  gather_facts: true
+  vars:
+    max_retries: 3
+  tasks:
+    - name: Ensure /etc/sre-lab exists
+      ansible.builtin.file:
+        path: /etc/sre-lab
+        state: directory
+        mode: "0755"
+
+    - name: Render guardrails config from template
+      ansible.builtin.template:
+        src: templates/node-guardrails.conf.j2
+        dest: /etc/sre-lab/node-guardrails.conf
+        mode: "0644"
+        validate: "grep -q '^inventory_hostname=' %s"
+
+    - name: Report resolved facts and overrides
+      ansible.builtin.debug:
+        msg:
+          - "host={{ inventory_hostname }}"
+          - "kernel={{ ansible_facts['kernel'] }}"
+          - "env_tier={{ env_tier | default('lab') }}"
+          - "max_retries={{ max_retries }}"

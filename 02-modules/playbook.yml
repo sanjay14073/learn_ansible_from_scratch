@@ -1,0 +1,30 @@
+- name: Chapter 2 - Modules and idempotent state checks
+  hosts: db_nodes
+  gather_facts: false
+  tasks:
+    - name: Verify control-to-target module execution
+      ansible.builtin.ping:
+
+    - name: Ensure /etc/sre-lab exists
+      ansible.builtin.file:
+        path: /etc/sre-lab
+        state: directory
+        mode: "0755"
+
+    - name: Write managed marker file idempotently
+      ansible.builtin.copy:
+        dest: /etc/sre-lab/owner.txt
+        mode: "0644"
+        content: |
+          managed_by=ansible
+          chapter=02-modules
+
+    - name: Check kernel release without fabricating drift
+      ansible.builtin.command:
+        cmd: uname -r
+      register: kernel_release
+      changed_when: false
+
+    - name: Show kernel release
+      ansible.builtin.debug:
+        msg: "Target kernel: {{ kernel_release.stdout }}"

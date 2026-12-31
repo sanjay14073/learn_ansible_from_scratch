@@ -1,0 +1,6 @@
+---
+- name: Chapter 5 - Apply reusable sre_guardrails role
+  hosts: db_nodes
+  gather_facts: true
+  roles:
+    - role: sre_guardrails

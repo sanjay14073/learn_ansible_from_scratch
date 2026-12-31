@@ -1,0 +1,31 @@
+---
+- name: Chapter 7 - Tags, drift audits, and CI gates
+  hosts: db_nodes
+  gather_facts: true
+  tasks:
+    - name: Ensure audit directory exists
+      ansible.builtin.file:
+        path: /etc/sre-lab
+        state: directory
+        mode: "0755"
+      tags: [setup, always]
+
+    - name: Audit guardrails config presence
+      ansible.builtin.stat:
+        path: /etc/sre-lab/node-guardrails.conf
+      register: guardrails_stat
+      tags: [audit]
+
+    - name: Assert guardrails config is present
+      ansible.builtin.assert:
+        that:
+          - guardrails_stat.stat.exists
+        fail_msg: "Run Chapter 3/4/5 before auditing /etc/sre-lab/node-guardrails.conf"
+      tags: [audit]
+
+    - name: Write CI audit stamp
+      ansible.builtin.copy:
+        dest: /etc/sre-lab/ci-audit.stamp
+        mode: "0644"
+        content: "audited_host={{ inventory_hostname }}\n"
+      tags: [stamp]
